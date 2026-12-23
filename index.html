@@ -35,11 +35,19 @@
   .red{color:var(--red)}
 
   /* ---------- native cursor + faint trail behind it ---------- */
-  a,button,.skill-head{cursor:pointer}
+  a,button{cursor:pointer}
   .trail-dot{
     position:fixed;top:0;left:0;z-index:390;width:5px;height:5px;border-radius:50%;
     background:var(--red);pointer-events:none;opacity:0;will-change:transform,opacity;
   }
+  /* the one red full stop: it leaves SANJEEV CP. and drops onto every
+     segment of the page as you scroll — the singular connecting element */
+  #travelDot{
+    position:fixed;top:0;left:0;z-index:320;width:20px;height:20px;border-radius:22%;
+    background:var(--red);pointer-events:none;opacity:0;will-change:transform,opacity;
+    box-shadow:0 6px 22px rgba(225,6,0,.45);
+  }
+  .dot-anchor{color:transparent}
 
   /* film grain + scroll progress */
   body::after{
@@ -119,108 +127,111 @@
     100%{transform:none;text-shadow:none}
   }
 
-  /* ---------- skills (the only other segment) ---------- */
-  .skills{position:relative;background:var(--paper);color:var(--ink);border-radius:28px 28px 0 0;margin-top:-26px;z-index:2;overflow:clip}
-  .skills::before{content:"";position:absolute;inset:-60px;pointer-events:none;background-image:radial-gradient(rgba(7,7,8,.15) 1.2px,transparent 1.35px);background-size:26px 26px;animation:dotDrift 9s linear infinite}
+  /* ---------- skills: a pinned, scroll-driven sequence ----------
+     The track is tall; the sticky frame stays put while scrolling opens
+     card 01, then closes it as 02 opens, then 03, then closes 03. */
+  .skills{position:relative;background:var(--paper);color:var(--ink);border-radius:28px 28px 0 0;margin-top:-26px;z-index:2}
+  .skills-track{position:relative;height:340svh}
+  .skills-sticky{
+    position:sticky;top:0;height:100svh;overflow:clip;border-radius:28px 28px 0 0;
+    display:flex;align-items:center;
+  }
+  .skills-sticky::before{content:"";position:absolute;inset:-60px;pointer-events:none;background-image:radial-gradient(rgba(7,7,8,.15) 1.2px,transparent 1.35px);background-size:26px 26px;animation:dotDrift 9s linear infinite}
   @keyframes dotDrift{to{transform:translate(26px,52px)}}
   .skills .bg-word{
     position:absolute;top:8px;left:-1%;z-index:0;pointer-events:none;white-space:nowrap;
     font-size:clamp(130px,20vw,310px);font-weight:800;letter-spacing:-.04em;line-height:.85;
     color:transparent;-webkit-text-stroke:1.5px rgba(7,7,8,.12);will-change:transform;
   }
-  .skills .wrap{position:relative;z-index:1;padding:clamp(80px,12vh,140px) var(--pad) clamp(70px,10vh,120px)}
+  .skills .wrap{position:relative;z-index:1;width:100%;padding:clamp(18px,3.5vh,40px) var(--pad)}
   .skills .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
   .skills .head .mono{color:var(--muted-ink)}
-  .skills h2{font-size:clamp(48px,8.5vw,118px);font-weight:800;letter-spacing:-.04em;line-height:.94;margin-top:14px}
-  .skill-list{margin-top:clamp(44px,7vh,76px);border-top:1px solid var(--line-ink)}
+  .skills h2{font-size:clamp(42px,5.8vw,74px);font-weight:800;letter-spacing:-.04em;line-height:.94;margin-top:10px;white-space:nowrap}
+  .skill-list{position:relative;margin-top:clamp(18px,3vh,34px);border-top:1px solid var(--line-ink)}
+  /* the rail the red full stop travels down, card to card */
+  .skill-list::before{
+    content:"";position:absolute;left:20px;top:0;bottom:0;width:2px;z-index:3;pointer-events:none;
+    background:linear-gradient(180deg,var(--red) var(--rail,0%),rgba(7,7,8,.16) var(--rail,0%));
+  }
   .skill{
     position:relative;isolation:isolate;overflow:hidden;
     border-bottom:1px solid var(--line-ink);transition:color .35s;
   }
   .skill-head{
-    display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:clamp(14px,3vw,36px);
-    width:100%;padding:clamp(30px,5vh,52px) 6px;background:none;border:0;color:inherit;
-    font:inherit;text-align:left;position:relative;z-index:1;
+    display:grid;grid-template-columns:28px 64px 1fr auto;align-items:center;gap:clamp(14px,3vw,36px);
+    width:100%;padding:clamp(14px,2.2vh,22px) 6px;color:inherit;
+    text-align:left;position:relative;z-index:1;
   }
-  .skill-head:focus-visible{outline-offset:-4px}
-  .skill::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);transform:scaleY(0);transform-origin:50% 100%;transition:transform .55s cubic-bezier(.76,0,.24,1)}
+  /* the empty ring the travelling full stop drops into */
+  .dot-slot{
+    width:20px;height:20px;border:1.5px solid rgba(7,7,8,.3);border-radius:50%;
+    justify-self:center;position:relative;z-index:2;background:var(--paper);
+    transition:border-color .35s,background .35s;
+  }
+  .skill.dark .dot-slot{border-color:rgba(241,238,231,.45);background:var(--ink)}
+  /* the black fill is scrubbed by scroll (--o), not by hover or click */
+  .skill::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);transform:scaleY(var(--o,0));transform-origin:50% 0}
   .skill::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s;
     background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(225,6,0,.22),rgba(0,229,255,.08) 45%,transparent 70%)}
-  .skill:hover::after{opacity:1}
-  .skill:hover,.skill:focus-within,.skill.open{color:var(--paper)}
-  .skill:hover::before,.skill:focus-within::before,.skill.open::before{transform:scaleY(1)}
-  .skill.open::before{transform-origin:50% 0}
-  .skill.open .num{color:var(--muted)}
-  .skill.open .desc{color:var(--muted)}
+  .skill.open::after{opacity:1}
+  .skill.dark{color:var(--paper)}
+  .skill.dark .num{color:var(--muted)}
+  .skill.dark .desc{color:var(--muted)}
   .skill.open .fx{opacity:1}
   .skill .hint{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:500}
-  .skill:not(.open) .go{animation:goPulse 2.1s ease-out infinite}
-  @keyframes goPulse{0%{box-shadow:0 0 0 0 rgba(225,6,0,.45)}70%{box-shadow:0 0 0 14px rgba(225,6,0,0)}100%{box-shadow:0 0 0 0 rgba(225,6,0,0)}}
-  .skill.open .go{background:var(--red);border-color:var(--red);color:#fff;transform:rotate(180deg) scale(1.12)}
+  .skill.open .go{background:var(--red);border-color:var(--red);color:#fff;transform:scale(1.12)}
   .confetti{position:absolute;z-index:5;pointer-events:none;border-radius:2px}
   .skill .num{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--muted-ink);transition:color .35s}
   .skill .num b{color:var(--red);font-weight:500}
-  .skill:hover .num{color:var(--muted)}
   .skill .skill-title{display:block;
-    font-size:clamp(38px,7.2vw,104px);font-weight:800;letter-spacing:-.04em;line-height:.95;text-transform:uppercase;
-    transition:transform .45s cubic-bezier(.22,1.2,.36,1);
+    font-size:clamp(34px,5vw,68px);font-weight:800;letter-spacing:-.04em;line-height:.95;text-transform:uppercase;
   }
-  .skill:hover .skill-title{transform:translateX(clamp(8px,2vw,26px))}
-  .skill .side{display:flex;flex-direction:column;align-items:flex-end;gap:14px;text-align:right}
+  .skill .side{display:flex;flex-direction:row;align-items:center;gap:clamp(14px,2vw,26px);text-align:right}
+  .skill .side-text{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
   .skill .desc{color:var(--muted-ink);font-size:15px;line-height:1.5;max-width:15em;transition:color .35s}
-  .skill:hover .desc{color:var(--muted)}
   .skill .go{
-    width:52px;height:52px;border-radius:50%;border:1px solid var(--line-ink);display:grid;place-items:center;
-    font-size:20px;transition:.4s cubic-bezier(.22,1.4,.36,1);
+    width:46px;height:46px;border-radius:50%;flex:none;border:1px solid var(--line-ink);display:grid;place-items:center;
+    font-size:19px;transition:.4s cubic-bezier(.22,1.4,.36,1);
   }
-  .skill:hover .go{background:var(--red);border-color:var(--red);color:#fff;transform:rotate(45deg) scale(1.12)}
 
   /* per-skill crazy bits */
   .skill .fx{position:absolute;pointer-events:none;opacity:0;transition:opacity .35s}
-  .skill:hover .fx{opacity:1}
   /* software: code brackets */
-  .fx-code{right:clamp(90px,14vw,220px);top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:clamp(40px,6vw,84px);color:var(--red)}
-  .skill:hover .fx-code{animation:codeBlink .5s steps(2) infinite}
+  .fx-code{right:clamp(300px,26vw,430px);top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:clamp(40px,6vw,84px);color:var(--red)}
   @keyframes codeBlink{50%{opacity:.25}}
   /* game: pixel blocks */
-  .fx-pixels{right:clamp(80px,12vw,200px);top:22px;display:grid;grid-template-columns:repeat(4,14px);gap:5px}
+  .fx-pixels{right:clamp(300px,26vw,430px);top:22px;display:grid;grid-template-columns:repeat(4,14px);gap:5px}
   .fx-pixels i{width:14px;height:14px;background:var(--red)}
   .fx-pixels i:nth-child(2n){background:var(--paper)}
   .fx-pixels i:nth-child(3n){background:transparent;border:2px solid var(--paper)}
-  .skill:hover .fx-pixels i{animation:pixelHop .55s steps(2) infinite}
-  .skill:hover .fx-pixels i:nth-child(2n){animation-delay:.14s}
-  .skill:hover .fx-pixels i:nth-child(3n){animation-delay:.28s}
   @keyframes pixelHop{50%{transform:translateY(-9px) rotate(90deg)}}
   /* audio: equalizer */
   .fx-eq{right:clamp(86px,13vw,210px);bottom:24px;display:flex;align-items:flex-end;gap:5px;height:64px}
   .fx-eq i{width:7px;height:62px;background:var(--red);border-radius:3px;transform-origin:bottom;transform:scaleY(.22)}
-  .skill:hover .fx-eq i{animation:eq .7s ease-in-out infinite alternate}
   .fx-eq i:nth-child(2){animation-delay:.1s}.fx-eq i:nth-child(3){animation-delay:.22s}
   .fx-eq i:nth-child(4){animation-delay:.05s}.fx-eq i:nth-child(5){animation-delay:.3s}
   .fx-eq i:nth-child(6){animation-delay:.16s}.fx-eq i:nth-child(7){animation-delay:.38s}
   @keyframes eq{from{transform:scaleY(.16)}to{transform:scaleY(1)}}
-  .skill[data-skill="game"]:hover .skill-title{animation:gameGlitch .32s steps(2) infinite}
   @keyframes gameGlitch{
     0%{text-shadow:4px 0 var(--red),-4px 0 var(--cyan)}
     50%{text-shadow:-5px 2px var(--red),5px -2px var(--cyan)}
     100%{text-shadow:3px -2px var(--red),-3px 2px var(--cyan)}
   }
 
-  /* ---------- opened card: explanation + animated stage ---------- */
-  .skill-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .8s cubic-bezier(.76,0,.24,1);position:relative;z-index:1}
-  .skill.open .skill-panel{grid-template-rows:1fr}
+  /* ---------- opened card: explanation + animated stage ----------
+     Panel height, inner fade and black fill are all scrubbed directly
+     by scroll position in JS — no click, no timed open/close. */
+  .skill-panel{display:grid;grid-template-rows:0fr;position:relative;z-index:1}
   .panel-clip{overflow:hidden;min-height:0}
   .panel-inner{
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;
-    padding:4px 6px clamp(38px,6vh,58px) calc(76px + clamp(14px,3vw,36px));
-    opacity:0;transform:translateY(38px) scale(.985);visibility:hidden;
-    transition:opacity .45s ease,transform .65s cubic-bezier(.22,1.2,.36,1),visibility 0s linear .8s;
+    padding:4px 6px clamp(20px,3.4vh,36px) calc(98px + clamp(14px,3vw,36px));
+    opacity:0;visibility:hidden;will-change:transform,opacity;
   }
-  .skill.open .panel-inner{opacity:1;transform:none;visibility:visible;transition-delay:.22s,.22s,0s}
-  .panel-lead{font-size:clamp(21px,2.5vw,31px);font-weight:600;letter-spacing:-.02em;line-height:1.28}
+  .panel-lead{font-size:clamp(20px,2.2vw,28px);font-weight:600;letter-spacing:-.02em;line-height:1.28}
   .panel-lead .hl{color:var(--red)}
-  .panel-body{margin-top:16px;color:var(--muted);font-size:15.5px;line-height:1.68;max-width:38em}
-  .chips{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .panel-body{margin-top:14px;color:var(--muted);font-size:15.5px;line-height:1.62;max-width:38em}
+  .chips{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
   .chips li{
     font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:500;
     border:1px solid var(--line);border-radius:999px;padding:10px 16px;
@@ -232,7 +243,7 @@
   .chips li:hover{background:var(--red);border-color:var(--red);color:#fff;transform:translateY(-4px) rotate(-2deg) scale(1.06);transition-delay:0s}
 
   .stage{
-    position:relative;overflow:hidden;min-height:300px;border:1px solid var(--line);border-radius:20px;
+    position:relative;overflow:hidden;min-height:clamp(232px,33svh,300px);border:1px solid var(--line);border-radius:20px;
     background:#0a0a0b;color:var(--paper);
     transform:perspective(900px) rotateX(var(--srx,0deg)) rotateY(var(--sry,0deg));
     transition:transform .35s ease-out;will-change:transform;
@@ -287,13 +298,13 @@
   .flag::after{content:"";position:absolute;left:4px;top:0;border:13px solid transparent;border-left:24px solid var(--red);border-right:0}
 
   /* audio stage: vinyl + waveform */
-  .stage-audio{display:grid;place-items:center;padding:34px 24px 92px;background:radial-gradient(60% 55% at 50% 40%,rgba(225,6,0,.18),transparent 65%),#0a0a0b}
-  .vinyl{position:relative;width:min(208px,54vw);aspect-ratio:1;border-radius:50%;border:1px solid var(--line);
+  .stage-audio{display:grid;place-items:center;padding:28px 24px 86px;background:radial-gradient(60% 55% at 50% 40%,rgba(225,6,0,.18),transparent 65%),#0a0a0b}
+  .vinyl{position:relative;width:min(184px,54vw);aspect-ratio:1;border-radius:50%;border:1px solid var(--line);
     background:repeating-radial-gradient(circle,#19191d 0 2px,#0c0c0e 2px 5px);
     animation:spin 3.6s linear infinite;animation-play-state:paused}
   .vinyl::before{content:"";position:absolute;inset:33%;border-radius:50%;background:var(--red)}
   .vinyl::after{content:"";position:absolute;inset:46.5%;border-radius:50%;background:var(--paper)}
-  .ring-pulse{position:absolute;left:50%;top:40%;width:min(208px,54vw);aspect-ratio:1;border:1.5px solid rgba(225,6,0,.55);border-radius:50%;pointer-events:none;animation:pulseRing 2.6s ease-out infinite;animation-play-state:paused}
+  .ring-pulse{position:absolute;left:50%;top:40%;width:min(184px,54vw);aspect-ratio:1;border:1.5px solid rgba(225,6,0,.55);border-radius:50%;pointer-events:none;animation:pulseRing 2.6s ease-out infinite;animation-play-state:paused}
   .ring-pulse.r2{animation-delay:1.3s;border-color:rgba(0,229,255,.4)}
   @keyframes pulseRing{0%{transform:translate(-50%,-50%) scale(1);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.85);opacity:0}}
   .tonearm{position:absolute;top:30px;right:15%;width:112px;height:6px;border-radius:99px;background:var(--paper);transform:rotate(33deg);transform-origin:right center}
@@ -313,7 +324,6 @@
   .skill.open .fx-eq{opacity:0;transform:translateY(14px)}
   .fx-eq{transition:opacity .35s,transform .45s cubic-bezier(.22,1,.36,1)}
   .skill[data-skill="game"].open .skill-title{animation:gameGlitch .32s steps(2) infinite}
-  .skill.open:hover .go,.skill.open:focus-within .go{transform:rotate(180deg) scale(1.12)}
 
   /* ---------- interactive stages: run / play ---------- */
   .stage-action{
@@ -381,21 +391,11 @@
   .marquee-track{display:flex;width:max-content;animation:marqueeMove 16s linear infinite}
   .marquee span{white-space:nowrap;font-size:clamp(20px,3vw,34px);font-weight:800;letter-spacing:-.02em;text-transform:uppercase;padding-right:.55em}
   @keyframes marqueeMove{to{transform:translateX(-50%)}}
-  @media (hover:none){
-    .skill:hover{color:var(--ink)}
-    .skill:hover::before{transform:scaleY(0)}
-    .skill:hover .num{color:var(--muted-ink)}
-    .skill:hover .desc{color:var(--muted-ink)}
-    .skill.open,.skill.open:hover{color:var(--paper)}
-    .skill.open::before,.skill.open:hover::before{transform:scaleY(1)}
-    .skill.open .num,.skill.open:hover .num{color:var(--muted)}
-    .skill.open .desc,.skill.open:hover .desc{color:var(--muted)}
-  }
 
   /* reveal */
   .reveal{opacity:1}
   .reveal.in{animation:rise .95s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0s)}
-  .skill.reveal.in{animation:skillIn .85s cubic-bezier(.76,0,.24,1) both;animation-delay:var(--d,0s)}
+  .skill.reveal.in{animation:none}
   @keyframes skillIn{from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-50px) skewX(-4deg)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
 
   /* ---------- footer ---------- */
@@ -410,19 +410,57 @@
     .student{font-size:13.5px;padding:11px 16px}
     .badge{width:86px;height:86px;top:11%;left:auto;right:var(--pad)}
     .badge-core{width:36px;height:36px;font-size:15px}
-    .skill-head{grid-template-columns:54px 1fr;gap:10px}
-    .skill .num{font-size:11px;letter-spacing:.04em;white-space:nowrap}
-    .skill .side{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;text-align:left}
-    .skill .desc{max-width:20em}
-    .skill .hint{display:none}
-    .skill .go{width:44px;height:44px;flex:none}
-    .panel-inner{grid-template-columns:1fr;padding-left:6px;gap:26px}
-    .stage{min-height:264px}
+    .skills-track{height:360svh}
+    .skills h2{font-size:clamp(38px,11vw,52px)}
+    .skill-list::before{left:15px}
+    .skill-head{grid-template-columns:26px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;padding:13px 2px}
+    .dot-slot{width:17px;height:17px;grid-column:1;grid-row:1}
+    .skill .num{grid-column:1;grid-row:2;font-size:8.5px;letter-spacing:0;white-space:nowrap;text-align:center;width:max-content;justify-self:center}
+    .skill .skill-title{grid-column:2;grid-row:1/span 2;font-size:clamp(21px,6.1vw,26px);white-space:nowrap}
+    .skill .side{grid-column:3;grid-row:1/span 2;flex-direction:row;align-items:center}
+    .skill .desc,.skill .hint{display:none}
+    .skill .go{width:38px;height:38px;flex:none;font-size:16px}
+    .panel-inner{grid-template-columns:minmax(0,1fr);padding:2px 2px 18px;gap:14px}
+    .panel-lead{font-size:18px}
+    .panel-body{font-size:14px;line-height:1.55;margin-top:10px}
+    .chips{margin-top:14px;gap:8px}
+    .chips li{padding:7px 10px;font-size:10px}
+    .stage{min-height:clamp(176px,24svh,220px)}
+    .code{padding:14px 16px;font-size:12px;line-height:1.68}
+    .stage-audio{padding:20px 18px 74px}
+    .vinyl{width:min(124px,36vw)}
+    .ring-pulse{width:min(124px,36vw)}
     .hud .hud-level{display:none}
     .fx-code,.fx-pixels,.fx-eq{display:none}
     .skills .bg-word{font-size:26vw}
     .connect-links a{padding:22px 2px}
     .game-prompt{font-size:9.5px;padding:9px 13px;max-width:92%}
+  }
+  @media (max-height:760px) and (min-width:761px){
+    .skills h2{font-size:48px}
+    .skill .skill-title{font-size:44px}
+    .skill-head{padding:14px 6px}
+    .skill-list{margin-top:20px}
+    .panel-lead{font-size:20px}
+    .panel-body{font-size:14px}
+    .chips{margin-top:16px}
+    .stage{min-height:222px}
+    .stage-audio{padding:22px 20px 78px}
+    .vinyl{width:150px}
+    .ring-pulse{width:150px}
+  }
+  @media (max-height:700px) and (max-width:760px){
+    .skills h2{font-size:36px}
+    .skill .skill-title{font-size:25px}
+    .skill-head{padding:11px 2px}
+    .skill .go{width:34px;height:34px}
+    .panel-lead{font-size:17px}
+    .panel-body{font-size:13.5px;line-height:1.5}
+    .chips li{padding:6px 10px;font-size:10px}
+    .stage{min-height:172px}
+    .code{font-size:11.5px;line-height:1.6;padding:12px 14px}
+    .vinyl{width:118px}
+    .ring-pulse{width:118px}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -432,18 +470,44 @@
     .marquee-track,.badge svg,.student::after,#progress,.sprite,.coin,.cloud,.star,.vinyl,.ring-pulse,.wave i,.caret,.stage-bracket,.skill:not(.open) .go,.stage-game.playing .ground{animation:none !important}
     .skill-panel,.panel-inner,.code-line,.chips li{transition:none !important}
     .panel-inner,.code-line,.chips li{opacity:1;transform:none}
+    .skills-track{height:auto}
+    .skills-sticky{position:relative;height:auto;overflow:visible;padding:70px 0}
+    .skill{color:var(--paper)}
+    .skill::before{transform:scaleY(1)}
+    .skill .num,.skill .desc{color:var(--muted)}
+    .skill-panel{grid-template-rows:1fr}
+    .panel-inner{visibility:visible}
+    .dot-anchor{color:var(--red)}
+    #travelDot{display:none}
     body::after{display:none}
     .trail-dot{display:none}
   }
   @media print{
-    body::after,#progress,.trail-dot,.skills .bg-word{display:none !important}
+    body::after,#progress,.trail-dot,#travelDot,.skills .bg-word{display:none !important}
     .hero{height:auto}.hero-sticky{position:relative;height:auto;min-height:92svh}
+    .skills-track{height:auto}
+    .skills-sticky{position:relative;height:auto;overflow:visible}
+    .skill-panel{grid-template-rows:1fr}
+    .panel-inner{opacity:1 !important;visibility:visible;transform:none !important}
+    .dot-anchor{color:var(--red)}
     .reveal{opacity:1 !important;transform:none !important}
   }
 </style>
+<noscript><style>
+  .skills-track{height:auto}
+  .skills-sticky{position:relative;height:auto;overflow:visible;padding:70px 0}
+  .skill{color:var(--paper)}
+  .skill::before{transform:scaleY(1)}
+  .skill-panel{grid-template-rows:1fr}
+  .panel-inner{opacity:1;visibility:visible}
+  .chips li,.code-line{opacity:1;transform:none}
+  .dot-anchor{color:var(--red)}
+  #travelDot{display:none}
+</style></noscript>
 </head>
 <body>
 <div id="progress" aria-hidden="true"></div>
+<div id="travelDot" aria-hidden="true"></div>
 
 <main id="top">
 
@@ -478,26 +542,30 @@
     </div>
   </section>
 
-  <!-- SKILLS : only what he knows -->
+  <!-- SKILLS : scroll opens each card in turn; the red full stop drops
+       from the hero onto this heading, then down the rail card to card -->
   <section class="skills" id="skills">
+   <div class="skills-track" id="skillsTrack">
+    <div class="skills-sticky">
     <div class="bg-word" id="bgWord" aria-hidden="true">PGS·PGS</div>
     <div class="wrap" id="skillsWrap">
       <div class="head">
         <div>
           <p class="mono reveal">( 01 — What I know )</p>
-          <h2 class="reveal" style="--d:.07s">What<br>I know<span class="red">.</span></h2>
+          <h2 class="reveal" style="--d:.07s">What I know<span class="dot-anchor" id="skillsDotAnchor">.</span></h2>
         </div>
-        <p class="mono reveal" style="--d:.14s">( Three things — click to open )</p>
+        <p class="mono reveal" style="--d:.14s">( Three things — keep scrolling )</p>
       </div>
 
       <div class="skill-list" id="skillList">
 
         <article class="skill reveal" data-skill="software" style="--d:0s">
-          <button class="skill-head" type="button" data-hover aria-expanded="false" aria-controls="panel-software">
+          <div class="skill-head" data-panel="panel-software">
+            <span class="dot-slot" aria-hidden="true"></span>
             <span class="num">( <b>01</b> )</span>
             <span class="skill-title" data-scramble>Software Design</span>
-            <span class="side"><span class="desc">Designing software — interfaces, apps &amp; systems.</span><span class="hint">Click to open ↓</span><span class="go" aria-hidden="true">↗</span></span>
-          </button>
+            <span class="side"><span class="side-text"><span class="desc">Designing software — interfaces, apps &amp; systems.</span><span class="hint">Scroll to open ↓</span></span><span class="go" aria-hidden="true">↓</span></span>
+          </div>
           <span class="fx fx-code" aria-hidden="true">{ }</span>
           <div class="skill-panel" id="panel-software" role="region" aria-label="About software design">
             <div class="panel-clip"><div class="panel-inner">
@@ -530,11 +598,12 @@
         </article>
 
         <article class="skill reveal" data-skill="game" style="--d:.1s">
-          <button class="skill-head" type="button" data-hover aria-expanded="false" aria-controls="panel-game">
+          <div class="skill-head" data-panel="panel-game">
+            <span class="dot-slot" aria-hidden="true"></span>
             <span class="num">( <b>02</b> )</span>
             <span class="skill-title">Game Design</span>
-            <span class="side"><span class="desc">Designing games — worlds, levels &amp; mechanics.</span><span class="hint">Click to open ↓</span><span class="go" aria-hidden="true">↗</span></span>
-          </button>
+            <span class="side"><span class="side-text"><span class="desc">Designing games — worlds, levels &amp; mechanics.</span><span class="hint">Scroll to open ↓</span></span><span class="go" aria-hidden="true">↓</span></span>
+          </div>
           <span class="fx fx-pixels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <div class="skill-panel" id="panel-game" role="region" aria-label="About game design">
             <div class="panel-clip"><div class="panel-inner">
@@ -573,11 +642,12 @@
         </article>
 
         <article class="skill reveal" data-skill="audio" style="--d:.2s">
-          <button class="skill-head" type="button" data-hover aria-expanded="false" aria-controls="panel-audio">
+          <div class="skill-head" data-panel="panel-audio">
+            <span class="dot-slot" aria-hidden="true"></span>
             <span class="num">( <b>03</b> )</span>
             <span class="skill-title">Audio Engineering</span>
-            <span class="side"><span class="desc">Engineering sound — mixing, mastering &amp; production.</span><span class="hint">Click to open ↓</span><span class="go" aria-hidden="true">↗</span></span>
-          </button>
+            <span class="side"><span class="side-text"><span class="desc">Engineering sound — mixing, mastering &amp; production.</span><span class="hint">Scroll to open ↓</span></span><span class="go" aria-hidden="true">↓</span></span>
+          </div>
           <span class="fx fx-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <div class="skill-panel" id="panel-audio" role="region" aria-label="About audio engineering">
             <div class="panel-clip"><div class="panel-inner">
@@ -606,13 +676,15 @@
 
       </div>
     </div>
+    </div>
+   </div>
   </section>
 
   <!-- CONNECT -->
   <section class="connect" id="connect">
     <div class="wrap">
       <p class="mono reveal">( 02 — Connect )</p>
-      <h2 class="reveal" style="--d:.07s">Let’s <span class="thin">talk</span><span class="red">.</span></h2>
+      <h2 class="reveal" style="--d:.07s">Let’s <span class="thin">talk</span><span class="dot-anchor" id="connectDotAnchor">.</span></h2>
       <p class="lead reveal" style="--d:.14s">Software, games or sound — if you’re building something and want a second pair of eyes (or ears) on it, find me on GitHub or Instagram.</p>
       <div class="connect-links reveal" style="--d:.2s">
         <a href="https://github.com/cpsanjeev" target="_blank" rel="noopener" data-hover>
@@ -738,8 +810,9 @@
   var DPR = Math.min(window.devicePixelRatio || 1, 1.25);
   var quality = 1;
   var letterCenters = null, lastGlitchBucket = -1;
-  var metrics = { heroRange: 1, maxScroll: 1, skillsTop: 0, footTop: 0 };
+  var metrics = { heroRange: 1, maxScroll: 1, skillsTop: 0, trackTop: 0, trackRange: 1, connectAnchorY: 0 };
   var tornado = { p: 0, target: 0, lastTarget: 0, boost: 0 };
+  var dotDetached = false; /* true once the red full stop leaves the name */
   var portrait = document.getElementById("heroPortrait");
   var letters = document.querySelectorAll(".hero-name .ch");
   var heroTop = document.querySelector(".hero-top");
@@ -795,8 +868,14 @@
   function measure(){
     metrics.heroRange = track.offsetHeight - window.innerHeight;
     metrics.maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    var bgParent = document.getElementById("bgWord").parentElement;
-    metrics.skillsTop = bgParent.getBoundingClientRect().top + window.scrollY;
+    var section = document.getElementById("skills");
+    var skillsTrack = document.getElementById("skillsTrack");
+    var connectAnchor = document.getElementById("connectDotAnchor");
+    metrics.skillsTop = section.getBoundingClientRect().top + window.scrollY;
+    metrics.trackTop = skillsTrack.getBoundingClientRect().top + window.scrollY;
+    metrics.trackRange = Math.max(1, skillsTrack.offsetHeight - window.innerHeight);
+    metrics.connectAnchorY = connectAnchor.getBoundingClientRect().top + window.scrollY;
+    lastSceneScroll = null;
   }
 
   function applyTornado(p, glitch, t){
@@ -870,6 +949,7 @@
           ? (glitch*2.2) + "px 0 #e10600, " + (-glitch*2.2) + "px 0 #00e5ff" : "none";
       }
     }
+    if (dotDetached) letters[n - 1].style.opacity = "0";
     badge.style.transform = "translateY(" + (-e * 70) + "px) rotate(" + (-e * 24) + "deg) scale(" + (1 - e * .3) + ")";
     badge.style.opacity = String(clamp01(1 - p * 1.7));
     pill.style.transform = "translateX(" + (-e * 90) + "px) rotate(" + (-e * 5) + "deg)";
@@ -1008,9 +1088,8 @@
     ctx.globalAlpha = 1;
   }
 
-  /* ---------- clickable skill cards: open, explain, explode ---------- */
+  /* ---------- scroll-driven skill cards ---------- */
   var skills = Array.prototype.slice.call(document.querySelectorAll(".skill"));
-  var userOpened = false;
 
   /* waveform bars for the audio stage */
   var wave = document.getElementById("waveBars");
@@ -1069,36 +1148,187 @@
     requestAnimationFrame(tick);
   }
 
-  function setSkill(article, open, clientX, clientY){
-    article.classList.toggle("open", open);
-    var head = article.querySelector(".skill-head");
-    head.setAttribute("aria-expanded", open ? "true" : "false");
-    var hint = article.querySelector(".hint");
-    if (hint) hint.textContent = open ? "Click to close ↑" : "Click to open ↓";
-    var go = article.querySelector(".go");
-    if (go) go.textContent = open ? "✕" : "↗";
-    setTimeout(measure, 850);
-    if (!open) stopStages(article);
-    if (open) {
-      confettiBurst(article, clientX, clientY);
-      runScore(article);
-      if (article.getAttribute("data-skill") === "software" && scrambleEl && !reduced) {
-        setTimeout(function(){ softwareRow.dispatchEvent(new Event("mouseenter")); }, 60);
+  /* No click to open or close. The pinned skills frame is scrubbed by
+     scroll: 01 opens, then closes as 02 opens, then 03, then 03 closes
+     before the frame unpins. Amounts are continuous, so scrolling back
+     up runs the whole sequence in reverse. */
+  var skillList = document.getElementById("skillList");
+  var bgWordEl = document.getElementById("bgWord");
+  var travelDot = document.getElementById("travelDot");
+  var heroDot = document.querySelector(".hero-name .ch.dot");
+  var skillsAnchor = document.getElementById("skillsDotAnchor");
+  var connectAnchorEl = document.getElementById("connectDotAnchor");
+  var lastSceneScroll = null, lastSkillsP = -1, activeSkill = -2;
+
+  var skillData = skills.map(function(article){
+    return {
+      article: article,
+      panel: article.querySelector(".skill-panel"),
+      inner: article.querySelector(".panel-inner"),
+      slot: article.querySelector(".dot-slot"),
+      hint: article.querySelector(".hint"),
+      open: false, celebrated: false
+    };
+  });
+
+  function ramp(x, a, b){
+    var t = clamp01((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  }
+  function skillAmounts(sp){
+    return [
+      ramp(sp, 0.04, 0.16) * (1 - ramp(sp, 0.36, 0.48)),
+      ramp(sp, 0.36, 0.48) * (1 - ramp(sp, 0.64, 0.76)),
+      ramp(sp, 0.64, 0.76) * (1 - ramp(sp, 0.90, 1.00))
+    ];
+  }
+
+  function onSkillOpened(d){
+    var article = d.article;
+    if (!d.celebrated) {
+      d.celebrated = true;
+      var r = d.slot.getBoundingClientRect();
+      confettiBurst(article, r.left + r.width / 2, r.top + r.height / 2);
+    }
+    runScore(article);
+    if (article.getAttribute("data-skill") === "software" && scrambleEl && !reduced) {
+      setTimeout(function(){ softwareRow.dispatchEvent(new Event("mouseenter")); }, 60);
+    }
+  }
+
+  function applySkills(sp){
+    var amounts = skillAmounts(sp);
+    var active = -1;
+    skillData.forEach(function(d, i){
+      var amt = amounts[i];
+      /* black fill sweeps in first, then the panel keeps expanding
+         inside it — so the stage never sits on bare paper mid-scroll */
+      d.article.style.setProperty("--o", ramp(amt, 0, 0.38).toFixed(4));
+      if (amt > 0.16) d.article.classList.add("dark");
+      else if (amt < 0.10) d.article.classList.remove("dark");
+      d.panel.style.gridTemplateRows = amt.toFixed(4) + "fr";
+      d.inner.style.opacity = String(clamp01(amt * 1.7));
+      d.inner.style.transform = "translateY(" + ((1 - amt) * 34) + "px) scale(" + (0.985 + amt * 0.015) + ")";
+      d.inner.style.visibility = amt > 0.02 ? "visible" : "hidden";
+      if (amt > 0.55) active = i;
+      if (!d.open && amt > 0.55) {
+        d.open = true;
+        d.article.classList.add("open");
+        onSkillOpened(d);
+      } else if (d.open && amt < 0.45) {
+        d.open = false;
+        d.article.classList.remove("open");
+        stopStages(d.article);
+      }
+    });
+    if (active !== activeSkill) {
+      activeSkill = active;
+      skillData.forEach(function(d, i){
+        if (!d.hint) return;
+        d.hint.textContent = i === active ? "Keep scrolling ↓"
+          : (active > -1 && i < active ? "Scroll back ↑" : "Scroll to open ↓");
+      });
+    }
+    if (bgWordEl) bgWordEl.style.transform = "translateX(" + (-sp * 150) + "px)";
+  }
+
+  /* ---------- the travelling red full stop ----------
+     One dot for the whole page. It starts as the full stop in
+     SANJEEV CP., leaves the tornado, drops onto "What I know.",
+     hops down the rail into each card as it opens, then drops onto
+     "Let's talk." — the headings keep an invisible period placeholder
+     so nothing shifts when it lands or leaves. */
+  function anchorPoint(el, kind){
+    var r = el.getBoundingClientRect();
+    if (kind === "slot") {
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, size: Math.max(12, r.width - 2) };
+    }
+    if (kind === "hero") {
+      return { x: r.left + r.width / 2, y: r.top + r.height * 0.78, size: Math.max(14, r.width * 0.66) };
+    }
+    return { x: r.left + r.width / 2, y: r.top + r.height * 0.80, size: Math.max(10, r.width * 0.74) };
+  }
+  var dotY = 0;
+  function renderDot(x, y, size, t){
+    dotY = y;
+    var stretch = t == null ? 0 : Math.sin(Math.PI * t);
+    var squash = 0;
+    if (t != null && t > 0.86) squash = Math.sin((t - 0.86) / 0.14 * Math.PI) * 0.32;
+    var base = size / 20;
+    travelDot.style.opacity = "1";
+    travelDot.style.transform =
+      "translate(" + (x - 10) + "px," + (y - 10) + "px)" +
+      " scale(" + (base * (1 - stretch * 0.12 + squash * 0.55)) + "," +
+      (base * (1 + stretch * 0.22 - squash)) + ")";
+  }
+  function dotAt(point){ renderDot(point.x, point.y, point.size, null); }
+  function dotBetween(a, b, t, lift){
+    var e = t * t * (3 - 2 * t);
+    renderDot(
+      a.x + (b.x - a.x) * e,
+      a.y + (b.y - a.y) * e - Math.sin(Math.PI * t) * lift,
+      a.size + (b.size - a.size) * e,
+      t
+    );
+  }
+  function slotPoint(i){ return anchorPoint(skillData[i].slot, "slot"); }
+
+  function updateScene(sy){
+    if (reduced) return;
+    var vh = window.innerHeight;
+    var sp = clamp01((sy - metrics.trackTop) / metrics.trackRange);
+    if (sp !== lastSkillsP) {
+      lastSkillsP = sp;
+      applySkills(sp);
+    }
+    var pinEnd = metrics.trackTop + metrics.trackRange;
+    var detachStart = metrics.heroRange * 0.78;
+    var detachEnd = metrics.skillsTop - vh * 0.38;
+
+    if (sy <= detachStart) {
+      /* still the full stop in the name / tornado */
+      dotDetached = false;
+      travelDot.style.opacity = "0";
+      if (heroDot) heroDot.style.opacity = "";
+      skillList.style.setProperty("--rail", "0%");
+      return;
+    }
+    dotDetached = true;
+    if (heroDot) heroDot.style.opacity = "0";
+
+    if (sy < detachEnd) {
+      /* leaves the tornado, drops onto "What I know." */
+      var t1 = clamp01((sy - detachStart) / Math.max(1, detachEnd - detachStart));
+      dotBetween(anchorPoint(heroDot, "hero"), anchorPoint(skillsAnchor, "head"), t1, 30);
+      skillList.style.setProperty("--rail", "0%");
+    } else if (sy < metrics.trackTop) {
+      dotAt(anchorPoint(skillsAnchor, "head"));
+      skillList.style.setProperty("--rail", "0%");
+    } else if (sy <= pinEnd) {
+      if (sp < 0.02) dotAt(anchorPoint(skillsAnchor, "head"));
+      else if (sp < 0.16) dotBetween(anchorPoint(skillsAnchor, "head"), slotPoint(0), (sp - 0.02) / 0.14, 40);
+      else if (sp < 0.36) dotAt(slotPoint(0));
+      else if (sp < 0.48) dotBetween(slotPoint(0), slotPoint(1), (sp - 0.36) / 0.12, 52);
+      else if (sp < 0.64) dotAt(slotPoint(1));
+      else if (sp < 0.76) dotBetween(slotPoint(1), slotPoint(2), (sp - 0.64) / 0.12, 52);
+      else dotAt(slotPoint(2));
+      var listRect = skillList.getBoundingClientRect();
+      var rail = listRect.height > 0 ? clamp01((dotY - listRect.top) / listRect.height) * 100 : 0;
+      skillList.style.setProperty("--rail", rail.toFixed(2) + "%");
+    } else {
+      skillList.style.setProperty("--rail", "100%");
+      var connectEnd = metrics.connectAnchorY - vh * 0.42;
+      if (sy < connectEnd) {
+        var t2 = clamp01((sy - pinEnd) / Math.max(1, connectEnd - pinEnd));
+        dotBetween(slotPoint(2), anchorPoint(connectAnchorEl, "head"), t2, 56);
+      } else {
+        dotAt(anchorPoint(connectAnchorEl, "head"));
       }
     }
   }
 
   skills.forEach(function(article){
-    var head = article.querySelector(".skill-head");
-    head.addEventListener("click", function(e){
-      userOpened = true;
-      var willOpen = !article.classList.contains("open");
-      skills.forEach(function(other){
-        if (other !== article && other.classList.contains("open")) setSkill(other, false);
-      });
-      setSkill(article, willOpen, e.clientX, e.clientY);
-    });
-    /* reveal animation fill would block tilt — clear it once done */
+    /* reveal animation fill would fight the pinned frame — clear it once done */
     article.addEventListener("animationend", function(e){
       if (e.target !== article) return;
       article.style.animation = "none";
@@ -1117,7 +1347,6 @@
           var py = (tiltY - rect.top) / rect.height;
           article.style.setProperty("--mx", (px * 100) + "%");
           article.style.setProperty("--my", (py * 100) + "%");
-          article.style.transform = "perspective(1200px) rotateX(" + ((.5 - py) * 2.4) + "deg) rotateY(" + ((px - .5) * 2.4) + "deg)";
           var stage = article.querySelector(".stage");
           if (stage) {
             stage.style.setProperty("--srx", ((.5 - py) * 7) + "deg");
@@ -1126,28 +1355,16 @@
         });
       });
       article.addEventListener("mouseleave", function(){
-        article.style.transform = "";
         var stage = article.querySelector(".stage");
         if (stage) { stage.style.setProperty("--srx", "0deg"); stage.style.setProperty("--sry", "0deg"); }
       });
     }
   });
 
-  /* first card opens itself when the section arrives — unless he beats it to it */
-  var skillList = document.getElementById("skillList");
-  if (skillList && "IntersectionObserver" in window) {
-    var autoIO = new IntersectionObserver(function(entries){
-      if (entries[0].isIntersecting) {
-        autoIO.disconnect();
-        setTimeout(function(){
-          if (!userOpened && skills[0] && !skills[0].classList.contains("open")) setSkill(skills[0], true);
-        }, reduced ? 0 : 650);
-      }
-    }, { threshold: 0.22 });
-    autoIO.observe(skillList);
-  } else if (skills[0]) {
-    setSkill(skills[0], true);
+  if (reduced) {
+    skills.forEach(function(article){ article.classList.add("open"); article.classList.add("dark"); });
   }
+  document.addEventListener("animationend", function(){ lastSceneScroll = null; });
 
   /* ---------- interactive stages ---------- */
 
@@ -1335,11 +1552,9 @@
     }, { passive: true });
   }
 
-  /* ---------- global loop: progress, skew, parallax words ---------- */
+  /* ---------- global loop: progress, tornado, scroll scene ---------- */
   var progress = document.getElementById("progress");
-  var bgWord = document.getElementById("bgWord");
-  var skillsWrap = document.getElementById("skillsWrap");
-  var lastScroll = window.scrollY, skew = 0, lastWrittenScroll = -1;
+  var lastWrittenScroll = -1;
   var frameCount = 0, frameTime = 0, lastFrameT = 0, degraded = 0;
   function loop(t){
     t = t || 0;
@@ -1362,18 +1577,13 @@
     if (sy !== lastWrittenScroll) {
       lastWrittenScroll = sy;
       progress.style.transform = "scaleX(" + (metrics.maxScroll > 0 ? clamp01(sy / metrics.maxScroll) : 0) + ")";
-      if (!reduced) {
-        bgWord.style.transform = "translateX(" + ((metrics.skillsTop - sy) * -0.14) + "px)";
-      }
     }
     if (!reduced) {
-      var vel = sy - lastScroll;
-      lastScroll = sy;
-      skew += ((Math.max(-3.2, Math.min(3.2, vel * 0.055))) - skew) * 0.16;
-      if (Math.abs(skew) > 0.003 || vel !== 0) {
-        skillsWrap.style.transform = "skewY(" + skew.toFixed(3) + "deg)";
-      }
       if (heroVisible) draw(t);
+      if (sy !== lastSceneScroll) {
+        lastSceneScroll = sy;
+        updateScene(sy);
+      }
     }
     requestAnimationFrame(loop);
   }

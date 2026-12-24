@@ -47,11 +47,33 @@
      segment of the page as you scroll — the singular connecting element */
   #travelDot{
     position:fixed;top:0;left:0;z-index:320;width:20px;height:20px;border-radius:22%;
-    background:var(--red);pointer-events:none;opacity:0;will-change:transform,opacity;
-    box-shadow:0 6px 22px rgba(225,6,0,.45);
+    background:radial-gradient(circle at 32% 28%,#ff8a7a,var(--red) 55%,#a80400);
+    pointer-events:none;opacity:0;will-change:transform,opacity;
+    animation:dotGlow 1.15s ease-in-out infinite;
   }
+  /* expanding shockwave ring around the travelling full stop */
+  #travelDot::before{
+    content:"";position:absolute;inset:-2px;border:2px solid var(--red);border-radius:26%;
+    animation:dotHalo 1.15s cubic-bezier(.22,1,.36,1) infinite;
+  }
+  /* hot core that throbs inside it */
+  #travelDot::after{
+    content:"";position:absolute;inset:30%;border-radius:30%;background:#fff;
+    animation:dotCore .58s ease-in-out infinite alternate;
+  }
+  @keyframes dotGlow{
+    0%,100%{box-shadow:0 0 0 3px rgba(225,6,0,.28),0 6px 26px rgba(225,6,0,.65),0 0 44px rgba(225,6,0,.5)}
+    50%{box-shadow:0 0 0 7px rgba(225,6,0,.14),0 8px 34px rgba(225,6,0,.9),0 0 74px rgba(225,6,0,.75)}
+  }
+  @keyframes dotHalo{
+    0%{transform:scale(.65) rotate(0deg);opacity:.95}
+    100%{transform:scale(2.7) rotate(38deg);opacity:0}
+  }
+  @keyframes dotCore{from{transform:scale(.55);opacity:.55}to{transform:scale(1.15);opacity:1}}
+  /* landing burst: a ring + sparks fired the moment the dot drops in */
+  .dot-burst-ring{position:fixed;top:0;left:0;z-index:318;border:3px solid var(--red);border-radius:28%;pointer-events:none;opacity:0}
+  .dot-spark{position:fixed;top:0;left:0;z-index:321;border-radius:2px;background:var(--red);pointer-events:none;opacity:0}
   .dot-anchor{color:transparent}
-  .dot-trail{position:fixed;top:0;left:0;z-index:319;width:14px;height:14px;border-radius:22%;background:var(--red);pointer-events:none;opacity:0}
 
   /* film grain + scroll progress */
   body::after{
@@ -72,15 +94,15 @@
     radial-gradient(55% 45% at 68% 36%,rgba(241,238,231,.11),transparent 70%),
     radial-gradient(45% 35% at 18% 82%,rgba(225,6,0,.13),transparent 70%),
     radial-gradient(120% 90% at 50% 118%,transparent 52%,rgba(0,0,0,.8));}
-  .hero-rings{position:absolute;right:clamp(2px,1.6vw,30px);top:44%;width:min(49vw,660px);aspect-ratio:1;transform:translateY(-54%);pointer-events:none;animation:fadein 1.8s ease both .3s;will-change:transform,opacity}
+  .hero-rings{position:absolute;right:clamp(2px,1.6vw,30px);top:35%;width:min(38vw,520px);aspect-ratio:1;transform:translateY(-54%);pointer-events:none;animation:fadein 1.8s ease both .3s;will-change:transform,opacity}
   .hero-rings span{position:absolute;border-radius:50%}
   .hero-rings .ring-a{inset:0;border:1px dashed rgba(241,238,231,.3);animation:spin 48s linear infinite}
   .hero-rings .ring-b{inset:9.5%;border:1px solid rgba(225,6,0,.34);animation:spin 30s linear infinite reverse}
   .hero-rings .ring-b::before{content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;border-radius:2px;background:var(--red);transform:translateX(-50%) rotate(45deg)}
   .hero-rings .ring-a::before{content:"";position:absolute;bottom:12%;right:6%;width:7px;height:7px;border-radius:50%;background:var(--cyan)}
   .hero-portrait{
-    position:absolute;right:clamp(12px,3vw,48px);top:44%;
-    width:min(44vw,600px);aspect-ratio:1;object-fit:contain;
+    position:absolute;right:clamp(12px,3vw,48px);top:35%;
+    width:min(34vw,460px);aspect-ratio:1;object-fit:contain;
     transform:translateY(-54%);pointer-events:none;
     will-change:transform,opacity;animation:fadein 1.6s ease both .15s;
   }
@@ -90,13 +112,27 @@
   @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.45}}
   .hero-name{
     position:relative;z-index:2;font-weight:800;letter-spacing:-.045em;line-height:.84;
-    font-size:clamp(76px,15.5vw,238px);text-transform:uppercase;white-space:nowrap;
+    font-size:clamp(72px,12vw,188px);text-transform:uppercase;white-space:nowrap;
     animation:fadein 1.1s ease both .4s;
   }
   .hero-name .line{display:block}
   .hero-name{pointer-events:none}
   .hero-name .ch{position:relative;display:inline-block;will-change:transform,opacity}
-  .hero-name .ch.dot{color:var(--red)}
+  .hero-name .ch.dot{color:var(--red);animation:dotTextGlow 1.15s ease-in-out infinite}
+  .hero-name .ch.dot::before,.hero-name .ch.dot::after{
+    content:"";position:absolute;left:50%;bottom:.1em;width:.3em;height:.3em;
+    border:.035em solid var(--red);border-radius:28%;pointer-events:none;
+    animation:dotRing 1.7s cubic-bezier(.22,1,.36,1) infinite;
+  }
+  .hero-name .ch.dot::after{animation-delay:.85s;border-color:#ff7a00}
+  @keyframes dotRing{
+    0%{transform:translate(-50%,50%) scale(.7) rotate(0deg);opacity:.95}
+    100%{transform:translate(-50%,50%) scale(3.4) rotate(45deg);opacity:0}
+  }
+  @keyframes dotTextGlow{
+    0%,100%{text-shadow:0 0 14px rgba(225,6,0,.75),0 0 38px rgba(225,6,0,.45)}
+    50%{text-shadow:0 0 26px rgba(225,6,0,1),0 0 72px rgba(225,6,0,.8)}
+  }
   .hero-name .outline{color:transparent;-webkit-text-stroke:2px var(--paper)}
   .hero-foot{
     position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
@@ -411,10 +447,10 @@
 
   @media (max-width:760px){
     .hero{height:132svh}
-    .hero-portrait{width:min(92vw,480px);right:50%;top:34%;transform:translate(50%,-50%)}
-    .hero-rings{width:min(104vw,540px);right:50%;top:34%;transform:translate(50%,-50%)}
-    .hero-name{font-size:clamp(54px,17.8vw,132px)}
-    .badge{width:86px;height:86px;top:11%;left:auto;right:var(--pad)}
+    .hero-portrait{width:min(70vw,340px);right:50%;top:30%;transform:translate(50%,-50%)}
+    .hero-rings{width:min(82vw,400px);right:50%;top:30%;transform:translate(50%,-50%)}
+    .hero-name{font-size:clamp(52px,16.5vw,120px)}
+    .badge{width:86px;height:86px;top:10%;left:var(--pad);right:auto}
     .badge-core{width:36px;height:36px;font-size:15px}
     .skills-track{height:245svh}
     .skills h2{font-size:clamp(38px,11vw,52px)}
@@ -512,10 +548,10 @@
     .dot-anchor{color:var(--red)}
     #travelDot{display:none}
     body::after{display:none}
-    .trail-dot,.dot-trail{display:none}
+    .trail-dot,#travelDot::before,#travelDot::after,.hero-name .ch.dot::before,.hero-name .ch.dot::after{display:none}
   }
   @media print{
-    body::after,#progress,.trail-dot,.dot-trail,#travelDot,.skills .bg-word{display:none !important}
+    body::after,#progress,.trail-dot,#travelDot,.dot-burst-ring,.dot-spark,.skills .bg-word{display:none !important}
     .hero{height:auto}.hero-sticky{position:relative;height:auto;min-height:92svh}
     .skills-track{height:auto}
     .skills-sticky{position:relative;height:auto;overflow:visible}
@@ -918,8 +954,12 @@
         var repel = 0;
         if (finePointer && d < 190) repel = (190 - d) / 190;
         var bob = Math.sin((t||0) * 0.0022 + i * 0.7) * 4.5 * (1 - repel);
+        /* the red full stop heartbeat-hops so it can never be missed */
+        var isDot = i === n - 1;
+        var hop = isDot ? Math.pow(Math.abs(Math.sin((t||0) * 0.0028)), 3) * 16 : 0;
+        var pulse = isDot ? 1 + Math.pow(Math.abs(Math.sin((t||0) * 0.0028)), 3) * 0.22 : 1;
         letters[i].style.transform =
-          "translate(" + (dx/d * repel * 26) + "px," + (dy/d * repel * 26 - repel * 10 + bob) + "px) rotate(" + (repel * k * 4) + "deg) scale(" + (1 + repel * .08) + ")";
+          "translate(" + (dx/d * repel * 26) + "px," + (dy/d * repel * 26 - repel * 10 + bob - hop) + "px) rotate(" + (repel * k * 4) + "deg) scale(" + ((1 + repel * .08) * pulse) + ")";
         letters[i].style.opacity = "1";
         letters[i].style.zIndex = "";
       } else {
@@ -936,6 +976,7 @@
         var depth = 0.5 + 0.5 * Math.sin(angle);
         var orbitScale = (W < 760 ? 0.5 : 0.42) * (0.82 + depth * 0.36) * sc.scale;
         var orbitOpacity = 0.45 + depth * 0.55;
+        if (i === n - 1) { orbitScale *= 1.55; orbitOpacity = 1; } /* the dot dominates the tornado */
         letters[i].style.transform =
           "translate(" + ((targetX - letterCenters[i].x) * e) + "px," + ((targetY - letterCenters[i].y) * e) + "px)" +
           " rotate(" + (Math.cos(angle) * 18 * sc.tilt * e) + "deg) scale(" + (1 + (orbitScale - 1) * e) + ")";
@@ -1245,38 +1286,67 @@
   function anchorPoint(el, kind){
     var r = el.getBoundingClientRect();
     if (kind === "slot") {
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2, size: Math.max(12, r.width - 2) };
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, size: Math.max(15, r.width) };
     }
     if (kind === "hero") {
-      return { x: r.left + r.width / 2, y: r.top + r.height * 0.78, size: Math.max(14, r.width * 0.66) };
+      return { x: r.left + r.width / 2, y: r.top + r.height * 0.78, size: Math.max(18, r.width * 0.8) };
     }
-    return { x: r.left + r.width / 2, y: r.top + r.height * 0.80, size: Math.max(10, r.width * 0.74) };
+    return { x: r.left + r.width / 2, y: r.top + r.height * 0.80, size: Math.max(14, r.width * 0.9) };
   }
-  var dotY = 0, lastTrailT = 0, lastTrailPos = { x: -999, y: -999 };
+  var dotY = 0;
+  /* No trail behind the full stop — instead it detonates on landing:
+     a shockwave ring plus a spray of red/orange sparks. */
+  function spawnDotBurst(x, y, size){
+    if (reduced) return;
+    var ring = document.createElement("div");
+    ring.className = "dot-burst-ring";
+    ring.style.width = size + "px"; ring.style.height = size + "px";
+    var rBase = "translate(" + (x - size / 2) + "px," + (y - size / 2) + "px)";
+    ring.style.transform = rBase;
+    document.body.appendChild(ring);
+    ring.animate([
+      { transform: rBase + " scale(.5) rotate(0deg)", opacity: .95 },
+      { transform: rBase + " scale(3.6) rotate(45deg)", opacity: 0 }
+    ], { duration: 640, easing: "cubic-bezier(.22,1,.36,1)" }).onfinish = function(){ ring.remove(); };
+    var colors = ["#e10600", "#ff7a00", "#ffc400", "#f1eee7"];
+    for (var i = 0; i < 16; i++) {
+      var spark = document.createElement("div");
+      var sz = 4 + Math.random() * 6;
+      spark.className = "dot-spark";
+      spark.style.width = sz + "px"; spark.style.height = sz + "px";
+      spark.style.background = colors[i % colors.length];
+      var sBase = "translate(" + (x - sz / 2) + "px," + (y - sz / 2) + "px)";
+      spark.style.transform = sBase;
+      document.body.appendChild(spark);
+      (function(el, base){
+        var ang = (i / 16) * Math.PI * 2 + Math.random() * 0.5;
+        var dist = 46 + Math.random() * 84;
+        el.animate([
+          { transform: base + " rotate(0deg) scale(1.2)", opacity: 1 },
+          { transform: base + " translate(" + (Math.cos(ang) * dist) + "px," + (Math.sin(ang) * dist + 26) + "px) rotate(" + (Math.random() * 540 - 270) + "deg) scale(0)", opacity: 0 }
+        ], { duration: 560 + Math.random() * 380, easing: "cubic-bezier(.22,1,.36,1)" }).onfinish = function(){ el.remove(); };
+      })(spark, sBase);
+    }
+  }
+  var dotState = "hero";
+  function noteDotState(state, point){
+    if (state === dotState) return;
+    dotState = state;
+    if (point) spawnDotBurst(point.x, point.y, point.size);
+  }
   function renderDot(x, y, size, t){
     dotY = y;
-    var nowT = performance.now();
-    if (!reduced && nowT - lastTrailT > 46 && Math.hypot(x - lastTrailPos.x, y - lastTrailPos.y) > 20) {
-      lastTrailT = nowT; lastTrailPos.x = x; lastTrailPos.y = y;
-      var ghost = document.createElement("div");
-      ghost.className = "dot-trail";
-      var gBase = "translate(" + (x - 7) + "px," + (y - 7) + "px)";
-      ghost.style.transform = gBase;
-      document.body.appendChild(ghost);
-      ghost.animate([
-        { transform: gBase + " scale(.95) rotate(0deg)", opacity: .34 },
-        { transform: gBase + " scale(0) rotate(70deg)", opacity: 0 }
-      ], { duration: 520, easing: "ease-out" }).onfinish = function(){ ghost.remove(); };
-    }
     var stretch = t == null ? 0 : Math.sin(Math.PI * t);
     var squash = 0;
-    if (t != null && t > 0.86) squash = Math.sin((t - 0.86) / 0.14 * Math.PI) * 0.32;
+    if (t != null && t > 0.84) squash = Math.sin((t - 0.84) / 0.16 * Math.PI) * 0.46;
     var base = size / 20;
     travelDot.style.opacity = "1";
+    /* mid-flight it swells, stretches and spins; on landing it squashes hard */
     travelDot.style.transform =
       "translate(" + (x - 10) + "px," + (y - 10) + "px)" +
-      " scale(" + (base * (1 - stretch * 0.12 + squash * 0.55)) + "," +
-      (base * (1 + stretch * 0.22 - squash)) + ")";
+      " rotate(" + (stretch * 42) + "deg)" +
+      " scale(" + (base * (1 + stretch * 0.34 + squash * 0.75)) + "," +
+      (base * (1 + stretch * 0.55 - squash)) + ")";
   }
   function dotAt(point){ renderDot(point.x, point.y, point.size, null); }
   function dotBetween(a, b, t, lift){
@@ -1303,6 +1373,7 @@
 
     if (sy <= detachStart) {
       /* still the full stop in the name / tornado */
+      noteDotState("hero", dotState === "hero" ? null : anchorPoint(heroDot, "hero"));
       dotDetached = false;
       travelDot.style.opacity = "0";
       if (heroDot) heroDot.style.opacity = "";
@@ -1315,19 +1386,22 @@
     if (sy < detachEnd) {
       /* leaves the tornado, drops onto "What I know." */
       var t1 = clamp01((sy - detachStart) / Math.max(1, detachEnd - detachStart));
-      dotBetween(anchorPoint(heroDot, "hero"), anchorPoint(skillsAnchor, "head"), t1, 30);
+      noteDotState("to-skills", null);
+      dotBetween(anchorPoint(heroDot, "hero"), anchorPoint(skillsAnchor, "head"), t1, 64);
       skillList.style.setProperty("--rail", "0%");
     } else if (sy < metrics.trackTop) {
-      dotAt(anchorPoint(skillsAnchor, "head"));
+      var skillsPt = anchorPoint(skillsAnchor, "head");
+      noteDotState("skills", skillsPt);
+      dotAt(skillsPt);
       skillList.style.setProperty("--rail", "0%");
     } else if (sy <= pinEnd) {
-      if (sp < 0.01) dotAt(anchorPoint(skillsAnchor, "head"));
-      else if (sp < 0.13) dotBetween(anchorPoint(skillsAnchor, "head"), slotPoint(0), (sp - 0.01) / 0.12, 40);
-      else if (sp < 0.35) dotAt(slotPoint(0));
-      else if (sp < 0.47) dotBetween(slotPoint(0), slotPoint(1), (sp - 0.35) / 0.12, 52);
-      else if (sp < 0.63) dotAt(slotPoint(1));
-      else if (sp < 0.75) dotBetween(slotPoint(1), slotPoint(2), (sp - 0.63) / 0.12, 52);
-      else dotAt(slotPoint(2));
+      if (sp < 0.01) { var pS = anchorPoint(skillsAnchor, "head"); noteDotState("skills", pS); dotAt(pS); }
+      else if (sp < 0.13) { noteDotState("to-slot0", null); dotBetween(anchorPoint(skillsAnchor, "head"), slotPoint(0), (sp - 0.01) / 0.12, 72); }
+      else if (sp < 0.35) { var p0 = slotPoint(0); noteDotState("slot0", p0); dotAt(p0); }
+      else if (sp < 0.47) { noteDotState("to-slot1", null); dotBetween(slotPoint(0), slotPoint(1), (sp - 0.35) / 0.12, 84); }
+      else if (sp < 0.63) { var p1 = slotPoint(1); noteDotState("slot1", p1); dotAt(p1); }
+      else if (sp < 0.75) { noteDotState("to-slot2", null); dotBetween(slotPoint(1), slotPoint(2), (sp - 0.63) / 0.12, 84); }
+      else { var p2 = slotPoint(2); noteDotState("slot2", p2); dotAt(p2); }
       var listRect = skillList.getBoundingClientRect();
       var rail = listRect.height > 0 ? clamp01((dotY - listRect.top) / listRect.height) * 100 : 0;
       skillList.style.setProperty("--rail", rail.toFixed(2) + "%");
@@ -1336,9 +1410,12 @@
       var connectEnd = metrics.connectAnchorY - vh * 0.42;
       if (sy < connectEnd) {
         var t2 = clamp01((sy - pinEnd) / Math.max(1, connectEnd - pinEnd));
-        dotBetween(slotPoint(2), anchorPoint(connectAnchorEl, "head"), t2, 56);
+        noteDotState("to-connect", null);
+        dotBetween(slotPoint(2), anchorPoint(connectAnchorEl, "head"), t2, 92);
       } else {
-        dotAt(anchorPoint(connectAnchorEl, "head"));
+        var connectPt = anchorPoint(connectAnchorEl, "head");
+        noteDotState("connect", connectPt);
+        dotAt(connectPt);
       }
     }
   }

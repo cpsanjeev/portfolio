@@ -51,7 +51,6 @@
     box-shadow:0 6px 22px rgba(225,6,0,.45);
   }
   .dot-anchor{color:transparent}
-  .dot-trail{position:fixed;top:0;left:0;z-index:319;width:14px;height:14px;border-radius:22%;background:var(--red);pointer-events:none;opacity:0}
 
   /* film grain + scroll progress */
   body::after{
@@ -389,20 +388,21 @@
   .connect h2 .thin{color:transparent;-webkit-text-stroke:2px var(--paper)}
   .connect .lead{margin-top:22px;color:var(--muted);font-size:16px;line-height:1.68;max-width:34em}
   .connect-links{margin-top:clamp(36px,6vh,56px);border-top:1px solid var(--line)}
-  .connect-links a{
+  .connect-links a,.connect-links .connect-row{
     position:relative;isolation:isolate;overflow:hidden;
     display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;
-    padding:26px 6px;border-bottom:1px solid var(--line);
+    width:100%;padding:26px 6px;border:0;border-bottom:1px solid var(--line);
+    background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;
     transition:padding-left .35s cubic-bezier(.22,1.2,.36,1),color .25s;
   }
-  .connect-links a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--red);transform:scaleY(0);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.22,1,.36,1)}
-  .connect-links a:hover{padding-left:22px;color:#fff}
-  .connect-links a:hover::before{transform:scaleY(1)}
+  .connect-links a::before,.connect-links .connect-row::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--red);transform:scaleY(0);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+  .connect-links a:hover,.connect-links .connect-row:hover{padding-left:22px;color:#fff}
+  .connect-links a:hover::before,.connect-links .connect-row:hover::before{transform:scaleY(1)}
   .connect-links .arrow{transition:transform .4s cubic-bezier(.22,1.6,.36,1),color .25s}
-  .connect-links a:hover .arrow{color:#fff;transform:translate(6px,-6px) rotate(8deg) scale(1.15)}
+  .connect-links a:hover .arrow,.connect-links .connect-row:hover .arrow{color:#fff;transform:translate(6px,-6px) rotate(8deg) scale(1.15)}
   .connect-links .where{font-size:clamp(26px,4.4vw,52px);font-weight:800;letter-spacing:-.03em;text-transform:uppercase;line-height:1}
   .connect-links .handle{color:var(--muted)}
-  .connect-links a:hover .handle{color:rgba(255,255,255,.85)}
+  .connect-links a:hover .handle,.connect-links .connect-row:hover .handle{color:rgba(255,255,255,.85)}
   .connect-links .arrow{font-size:clamp(24px,3.4vw,40px);color:var(--red)}
 
   /* marquee strip between skills and footer */
@@ -454,7 +454,7 @@
     .hud .hud-level{display:none}
     .fx-pixels,.fx-eq{display:none}
     .skills .bg-word{font-size:26vw}
-    .connect-links a{padding:22px 2px}
+    .connect-links a,.connect-links .connect-row{padding:22px 2px}
     .game-prompt{font-size:9.5px;padding:9px 13px;max-width:92%}
   }
   @media (max-width:760px){
@@ -526,10 +526,10 @@
     .dot-anchor{color:var(--red)}
     #travelDot{display:none}
     body::after{display:none}
-    .trail-dot,.dot-trail{display:none}
+    .trail-dot{display:none}
   }
   @media print{
-    body::after,#progress,.trail-dot,.dot-trail,#travelDot,.skills .bg-word{display:none !important}
+    body::after,#progress,.trail-dot,#travelDot,.skills .bg-word{display:none !important}
     .hero{height:auto}.hero-sticky{position:relative;height:auto;min-height:92svh}
     .skills-track{height:auto}
     .skills-sticky{position:relative;height:auto;overflow:visible}
@@ -734,7 +734,7 @@
     <div class="wrap">
       <p class="mono reveal">( 02 — Connect )</p>
       <h2 class="reveal" style="--d:.07s">Let’s <span class="thin">talk</span><span class="dot-anchor" id="connectDotAnchor">.</span></h2>
-      <p class="lead reveal" style="--d:.14s">Software, games or sound — if you’re building something and want a second pair of eyes (or ears) on it, find me on GitHub or Instagram.</p>
+      <p class="lead reveal" style="--d:.14s">Software, games or sound — if you’re building something and want a second pair of eyes (or ears) on it, find me on GitHub, Instagram or Discord.</p>
       <div class="connect-links reveal" style="--d:.2s">
         <a href="https://github.com/cpsanjeev" target="_blank" rel="noopener" data-hover>
           <span class="where">GitHub</span>
@@ -746,6 +746,11 @@
           <span class="handle mono">@sanjeev._.cp</span>
           <span class="arrow" aria-hidden="true">↗</span>
         </a>
+        <button class="connect-row" id="discordCopy" type="button" data-hover aria-label="Copy Discord username sanjeev.cp">
+          <span class="where">Discord</span>
+          <span class="handle mono" id="discordHandle">sanjeev.cp — tap to copy</span>
+          <span class="arrow" id="discordArrow" aria-hidden="true">⧉</span>
+        </button>
       </div>
     </div>
   </section>
@@ -1271,22 +1276,9 @@
     }
     return { x: r.left + r.width / 2, y: r.top + r.height * 0.80, size: Math.max(10, r.width * 0.74) };
   }
-  var dotY = 0, lastTrailT = 0, lastTrailPos = { x: -999, y: -999 };
+  var dotY = 0;
   function renderDot(x, y, size, t){
     dotY = y;
-    var nowT = performance.now();
-    if (!reduced && nowT - lastTrailT > 46 && Math.hypot(x - lastTrailPos.x, y - lastTrailPos.y) > 20) {
-      lastTrailT = nowT; lastTrailPos.x = x; lastTrailPos.y = y;
-      var ghost = document.createElement("div");
-      ghost.className = "dot-trail";
-      var gBase = "translate(" + (x - 7) + "px," + (y - 7) + "px)";
-      ghost.style.transform = gBase;
-      document.body.appendChild(ghost);
-      ghost.animate([
-        { transform: gBase + " scale(.95) rotate(0deg)", opacity: .34 },
-        { transform: gBase + " scale(0) rotate(70deg)", opacity: 0 }
-      ], { duration: 520, easing: "ease-out" }).onfinish = function(){ ghost.remove(); };
-    }
     var stretch = t == null ? 0 : Math.sin(Math.PI * t);
     var squash = 0;
     if (t != null && t > 0.86) squash = Math.sin((t - 0.86) / 0.14 * Math.PI) * 0.32;
@@ -1586,6 +1578,38 @@
     window.addEventListener("scroll", function(){
       if (window.scrollY > 2) heroName.classList.remove("glitching");
     }, { passive: true });
+  }
+
+  /* Discord has no public profile link for a username, so the row copies it */
+  var discordBtn = document.getElementById("discordCopy");
+  if (discordBtn) {
+    var discordHandle = document.getElementById("discordHandle");
+    var discordArrow = document.getElementById("discordArrow");
+    var discordReset = null;
+    discordBtn.addEventListener("click", function(){
+      function done(ok){
+        discordHandle.textContent = ok ? "sanjeev.cp — copied ✓" : "sanjeev.cp";
+        discordArrow.textContent = ok ? "✓" : "⧉";
+        clearTimeout(discordReset);
+        discordReset = setTimeout(function(){
+          discordHandle.textContent = "sanjeev.cp — tap to copy";
+          discordArrow.textContent = "⧉";
+        }, 2200);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText("sanjeev.cp").then(function(){ done(true); }, function(){ done(false); });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = "sanjeev.cp";
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        ta.remove();
+        done(ok);
+      }
+    });
   }
 
   /* ---------- global loop: progress, tornado, scroll scene ---------- */

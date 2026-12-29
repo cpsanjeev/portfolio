@@ -388,21 +388,21 @@
   .connect h2 .thin{color:transparent;-webkit-text-stroke:2px var(--paper)}
   .connect .lead{margin-top:22px;color:var(--muted);font-size:16px;line-height:1.68;max-width:34em}
   .connect-links{margin-top:clamp(36px,6vh,56px);border-top:1px solid var(--line)}
-  .connect-links a,.connect-links .connect-row{
+  .connect-links a{
     position:relative;isolation:isolate;overflow:hidden;
     display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;
     width:100%;padding:26px 6px;border:0;border-bottom:1px solid var(--line);
     background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;
     transition:padding-left .35s cubic-bezier(.22,1.2,.36,1),color .25s;
   }
-  .connect-links a::before,.connect-links .connect-row::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--red);transform:scaleY(0);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.22,1,.36,1)}
-  .connect-links a:hover,.connect-links .connect-row:hover{padding-left:22px;color:#fff}
-  .connect-links a:hover::before,.connect-links .connect-row:hover::before{transform:scaleY(1)}
+  .connect-links a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--red);transform:scaleY(0);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+  .connect-links a:hover{padding-left:22px;color:#fff}
+  .connect-links a:hover::before{transform:scaleY(1)}
   .connect-links .arrow{transition:transform .4s cubic-bezier(.22,1.6,.36,1),color .25s}
-  .connect-links a:hover .arrow,.connect-links .connect-row:hover .arrow{color:#fff;transform:translate(6px,-6px) rotate(8deg) scale(1.15)}
+  .connect-links a:hover .arrow{color:#fff;transform:translate(6px,-6px) rotate(8deg) scale(1.15)}
   .connect-links .where{font-size:clamp(26px,4.4vw,52px);font-weight:800;letter-spacing:-.03em;text-transform:uppercase;line-height:1}
   .connect-links .handle{color:var(--muted)}
-  .connect-links a:hover .handle,.connect-links .connect-row:hover .handle{color:rgba(255,255,255,.85)}
+  .connect-links a:hover .handle{color:rgba(255,255,255,.85)}
   .connect-links .arrow{font-size:clamp(24px,3.4vw,40px);color:var(--red)}
 
   /* marquee strip between skills and footer */
@@ -454,7 +454,7 @@
     .hud .hud-level{display:none}
     .fx-pixels,.fx-eq{display:none}
     .skills .bg-word{font-size:26vw}
-    .connect-links a,.connect-links .connect-row{padding:22px 2px}
+    .connect-links a{padding:22px 2px}
     .game-prompt{font-size:9.5px;padding:9px 13px;max-width:92%}
   }
   @media (max-width:760px){
@@ -746,11 +746,11 @@
           <span class="handle mono">@sanjeev._.cp</span>
           <span class="arrow" aria-hidden="true">↗</span>
         </a>
-        <button class="connect-row" id="discordCopy" type="button" data-hover aria-label="Copy Discord username sanjeev.cp">
+        <a href="https://discord.com/users/1428710095876919379" target="_blank" rel="noopener" data-hover>
           <span class="where">Discord</span>
-          <span class="handle mono" id="discordHandle">sanjeev.cp — tap to copy</span>
-          <span class="arrow" id="discordArrow" aria-hidden="true">⧉</span>
-        </button>
+          <span class="handle mono">sanjeev.cp</span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
   </section>
@@ -1578,38 +1578,6 @@
     window.addEventListener("scroll", function(){
       if (window.scrollY > 2) heroName.classList.remove("glitching");
     }, { passive: true });
-  }
-
-  /* Discord has no public profile link for a username, so the row copies it */
-  var discordBtn = document.getElementById("discordCopy");
-  if (discordBtn) {
-    var discordHandle = document.getElementById("discordHandle");
-    var discordArrow = document.getElementById("discordArrow");
-    var discordReset = null;
-    discordBtn.addEventListener("click", function(){
-      function done(ok){
-        discordHandle.textContent = ok ? "sanjeev.cp — copied ✓" : "sanjeev.cp";
-        discordArrow.textContent = ok ? "✓" : "⧉";
-        clearTimeout(discordReset);
-        discordReset = setTimeout(function(){
-          discordHandle.textContent = "sanjeev.cp — tap to copy";
-          discordArrow.textContent = "⧉";
-        }, 2200);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText("sanjeev.cp").then(function(){ done(true); }, function(){ done(false); });
-      } else {
-        var ta = document.createElement("textarea");
-        ta.value = "sanjeev.cp";
-        ta.style.position = "fixed"; ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        var ok = false;
-        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-        ta.remove();
-        done(ok);
-      }
-    });
   }
 
   /* ---------- global loop: progress, tornado, scroll scene ---------- */
